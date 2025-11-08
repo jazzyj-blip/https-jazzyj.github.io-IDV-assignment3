@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDV Assignment 3 — Jasleena</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body {
+      font-family: "Inter", sans-serif;
+      background: #f9fafb;
+      color: #333;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      margin-bottom: 10px;
+    }
+    table {
+      margin: 40px auto;
+      border-collapse: collapse;
+    }
+    td {
+      border: 1px solid #ddd;
+      padding: 20px;
+    }
+    svg {
+      width: 250px;
+      height: 200px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <h1>IDV Assignment 3 — Jasleena</h1>
+  <p>Each graphic includes one interaction and one transition using D3.js</p>
+
+  <table>
+    <tr>
+      <td><svg id="graphic1"></svg></td>
+      <td><svg id="graphic2"></svg></td>
+      <td><svg id="graphic3"></svg></td>
+    </tr>
+    <tr>
+      <td><svg id="graphic4"></svg></td>
+      <td><svg id="graphic5"></svg></td>
+    </tr>
+  </table>
+
+  <script>
+    // 1️⃣ Circle Expansion — Click to grow
+    const svg1 = d3.select("#graphic1");
+    svg1.append("circle")
+      .attr("cx", 125)
+      .attr("cy", 100)
+      .attr("r", 30)
+      .attr("fill", "tomato");
+    svg1.on("click", () => {
+      svg1.select("circle")
+        .transition()
+        .duration(800)
+        .attr("r", Math.random() * 60 + 20)
+        .attr("fill", d3.schemeTableau10[Math.floor(Math.random() * 10)]);
+    });
+
+    // 2️⃣ Bar Growth — Hover to expand
+    const svg2 = d3.select("#graphic2");
+    svg2.selectAll("rect")
+      .data([40, 80, 60, 100])
+      .enter()
+      .append("rect")
+      .attr("x", (d, i) => i * 50 + 20)
+      .attr("y", d => 150 - d)
+      .attr("width", 30)
+      .attr("height", d => d)
+      .attr("fill", "#4f46e5");
+    svg2.on("mouseover", () => {
+      svg2.selectAll("rect")
+        .transition()
+        .duration(800)
+        .attr("height", d => d + 30)
+        .attr("y", d => 150 - (d + 30))
+        .attr("fill", "#818cf8");
+    }).on("mouseout", () => {
+      svg2.selectAll("rect")
+        .transition()
+        .duration(800)
+        .attr("height", d => d)
+        .attr("y", d => 150 - d)
+        .attr("fill", "#4f46e5");
+    });
+
+    // 3️⃣ Line Chart Pulse — Click to animate
+    const svg3 = d3.select("#graphic3");
+    const data3 = [30, 50, 80, 40, 90, 60];
+    const line = d3.line()
+      .x((d, i) => i * 40 + 20)
+      .y(d => 150 - d)
+      .curve(d3.curveMonotoneX);
+    svg3.append("path")
+      .datum(data3)
+      .attr("d", line)
+      .attr("fill", "none")
+      .attr("stroke", "seagreen")
+      .attr("stroke-width", 3);
+    svg3.on("click", () => {
+      svg3.select("path")
+        .transition()
+        .duration(1000)
+        .attr("stroke", "limegreen")
+        .attr("stroke-width", 6)
+        .transition()
+        .duration(1000)
+        .attr("stroke", "seagreen")
+        .attr("stroke-width", 3);
+    });
+
+    // 4️⃣ Bouncing Ball — Click to move
+    const svg4 = d3.select("#graphic4");
+    const ball = svg4.append("circle")
+      .attr("cx", 40)
+      .attr("cy", 100)
+      .attr("r", 20)
+      .attr("fill", "gold");
+    svg4.on("click", () => {
+      ball.transition()
+        .duration(1000)
+        .attr("cx", 200)
+        .transition()
+        .duration(1000)
+        .attr("cx", 40);
+    });
+
+    // 5️⃣ Rotating Star — Hover to spin
+    const svg5 = d3.select("#graphic5");
+    const points = d3.range(5).map(i => {
+      const angle = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+      return [125 + 60 * Math.cos(angle), 100 + 60 * Math.sin(angle)];
+    });
+    svg5.append("polygon")
+      .attr("points", points.join(" "))
+      .attr("fill", "#ec4899")
+      .attr("opacity", 0.8);
+    svg5.on("mouseover", () => {
+      svg5.select("polygon")
+        .transition()
+        .duration(1500)
+        .attrTween("transform", () => d3.interpolateString("rotate(0,125,100)", "rotate(360,125,100)"))
+        .attr("opacity", 1);
+    });
+  </script>
+</body>
+</html>
